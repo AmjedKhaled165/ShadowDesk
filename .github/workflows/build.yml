@@ -2,6 +2,9 @@ name: Build App
 
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   build32:
     runs-on: windows-latest
@@ -44,12 +47,17 @@ jobs:
           if-no-files-found: error
 
   release:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     needs: [build64, build32]
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Download build artifacts
         uses: actions/download-artifact@v8
@@ -69,6 +77,7 @@ jobs:
         run: iscc .\Misc\inno.iss
 
       - name: Publish latest pre-release
+        if: github.ref_type == 'branch'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: latest
