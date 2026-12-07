@@ -17,7 +17,7 @@ Developed by Amjed Khaled.
 ## Technical Architecture
 
 - **Language**: Rust
-- **Platform**: Windows 10 / 11 (64-bit)
+- **Platform**: Windows 10 (x86 or x64) and Windows 11 (x64)
 - **Subsystem**: Win32 / Desktop Window Manager (DWM)
 - **Key APIs**:
   - `SetWindowDisplayAffinity`
@@ -26,10 +26,17 @@ Developed by Amjed Khaled.
 
 ## Quick Start
 
-### Running Pre-built Binary
-Run `ShadowDesk.exe` directly or pass startup arguments via PowerShell / Command Prompt:
+### Run a release build
+
+Download the installer or ZIP from [GitHub Releases](https://github.com/AmjedKhaled165/ShadowDesk/releases).
+
+- On 64-bit x86 Windows, run `ShadowDeskInstaller.exe`, or extract `ShadowDesk.zip` and start `ShadowDesk64.exe`.
+- On 32-bit x86 Windows, extract `ShadowDesk.zip` and start `ShadowDesk32.exe`. The installer requires an x64-compatible system.
+
+Open PowerShell in the extracted folder to see the command-line options. For the 64-bit ZIP build, run the following command.
+
 ```powershell
-ShadowDesk.exe --help
+.\ShadowDesk64.exe --help
 ```
 
 ### Hotkey Reference
@@ -39,18 +46,22 @@ ShadowDesk.exe --help
 | `F8` or `Ctrl + Shift + H` | Toggle Show / Minimize protected windows |
 | `F7` | Toggle ShadowDesk control window |
 
-### Building from Source
+### Build from source
 
-Requirements:
-- Rust toolchain (1.75+)
-- Visual Studio C++ Build Tools (MSVC)
+Install [Rust via rustup](https://rustup.rs/) and [Visual Studio Build Tools](https://learn.microsoft.com/cpp/build/vscpp-step-0-installation) with the **Desktop development with C++** workload, including the MSVC toolset and Windows SDK. The repository's [`rust-toolchain.toml`](rust-toolchain.toml) selects Rust nightly when you run Cargo from the checkout.
 
 ```powershell
 git clone https://github.com/AmjedKhaled165/ShadowDesk.git
-cd ShadowDesk
-cargo build --release
+Set-Location ShadowDesk
+rustup target add x86_64-pc-windows-msvc
+cargo build --locked --release --target x86_64-pc-windows-msvc
 ```
-The compiled binary will be located at `target\release\ShadowDesk.exe`.
+
+The executable is `target\x86_64-pc-windows-msvc\release\ShadowDesk.exe`. For a 32-bit build, use `i686-pc-windows-msvc` in both commands and in the output path.
+
+### Report a problem
+
+If the installer or build fails, [open an issue](https://github.com/AmjedKhaled165/ShadowDesk/issues/new) with your Windows version and architecture, the release or commit you tried, and the first error message. For a source build, include the output of `rustup show active-toolchain`.
 
 ## License
 MIT License.
